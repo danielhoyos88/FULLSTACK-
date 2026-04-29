@@ -1,0 +1,141 @@
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">👥</div>
+      <div>
+        <h1>SISTEMA PARA LA GESTION DE USUARIO DH SAS</h1>
+        <span>Panel de gestión de empleados — Hecho por Daniel Hoyos y Juan Robayo</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="emp-count">{{ employees.length }} empleados</span>
+      <button class="btn-new" (click)="openForm()">+ Nuevo empleado</button>
+    </div>
+  </header>
+
+  <!-- MODAL FORM -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="cancel()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEditing ? '✏️ Editar empleado' : '➕ Registrar empleado' }}</h2>
+        <button class="modal-close" (click)="cancel()">✕</button>
+      </div>
+
+      <p *ngIf="errorMessage" class="alert alert-error">⚠️ {{ errorMessage }}</p>
+
+      <div class="photo-preview" *ngIf="formUser.photoUrl">
+        <img [src]="formUser.photoUrl" alt="preview" (error)="formUser.photoUrl = ''" />
+      </div>
+      <div class="photo-placeholder" *ngIf="!formUser.photoUrl">
+        <span>{{ formUser.firstName ? getInitials(formUser) : '?' }}</span>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Nombre <em>*</em></span>
+          <input type="text" [(ngModel)]="formUser.firstName" placeholder="Ej: Carlos" />
+        </label>
+        <label class="field">
+          <span>Apellido <em>*</em></span>
+          <input type="text" [(ngModel)]="formUser.lastName" placeholder="Ej: Ramírez" />
+        </label>
+        <label class="field">
+          <span>Cargo <em>*</em></span>
+          <input type="text" [(ngModel)]="formUser.position" placeholder="Ej: Desarrollador Frontend" />
+        </label>
+        <label class="field">
+          <span>Correo <em>*</em></span>
+          <input type="email" [(ngModel)]="formUser.email" placeholder="correo@empresa.com" />
+        </label>
+        <label class="field">
+          <span>Teléfono</span>
+          <input type="text" [(ngModel)]="formUser.phone" placeholder="3001234567" />
+        </label>
+        <label class="field">
+          <span>Rol</span>
+          <select [(ngModel)]="formUser.role">
+            <option value="Empleado">Empleado</option>
+            <option value="Administrador">Administrador</option>
+            <option value="Gerente">Gerente</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Estado</span>
+          <select [(ngModel)]="formUser.status">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+        </label>
+        <label class="field full">
+          <span>Foto del empleado</span>
+          <div class="photo-input-row">
+            <input
+              type="text"
+              [(ngModel)]="formUser.photoUrl"
+              placeholder="O pega una URL aquí..."
+              class="photo-url-input"
+              (keyup.enter)="applyUrl()"
+            />
+            <button type="button" class="btn-apply" (click)="applyUrl()">✔ Aplicar</button>
+            <button type="button" class="btn-browse" (click)="triggerFileInput()">
+              📁 Explorar
+            </button>
+          </div>
+          <input
+            #fileInput
+            type="file"
+            accept="image/*"
+            style="display:none"
+            (change)="onFileSelected($event)"
+          />
+          <span class="photo-hint" [class.hint-ok]="photoApplied">{{ photoApplied ? '✅ Imagen aplicada correctamente' : 'Selecciona un .jpg, .png desde tu Mac o pega una URL y presiona Aplicar' }}</span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="cancel()">Cancelar</button>
+        <button class="btn-save" (click)="save()">{{ isEditing ? 'Actualizar' : 'Registrar' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+    <p *ngIf="successMessage" class="alert alert-success">✅ {{ successMessage }}</p>
+    <p *ngIf="errorMessage && !showForm" class="alert alert-error">⚠️ {{ errorMessage }}</p>
+
+    <div *ngIf="isLoading" class="loading">
+      <div class="spinner"></div>
+      <span>Cargando empleados...</span>
+    </div>
+
+    <div class="grid" *ngIf="!isLoading && employees.length > 0">
+      <div class="card" *ngFor="let emp of employees">
+        <div class="card-top">
+          <div class="status-dot" [class.inactive]="emp.status === 'Inactivo'"></div>
+          <img *ngIf="emp.photoUrl" [src]="emp.photoUrl" class="avatar" alt="foto" (error)="emp.photoUrl = ''" />
+          <div *ngIf="!emp.photoUrl" class="avatar-initials">{{ getInitials(emp) }}</div>
+        </div>
+        <div class="card-body">
+          <h3>{{ emp.firstName }} {{ emp.lastName }}</h3>
+          <p class="position">{{ emp.position }}</p>
+          <p class="email">{{ emp.email }}</p>
+          <span [class]="'badge ' + getRoleBadgeClass(emp.role)">{{ emp.role }}</span>
+        </div>
+        <div class="card-footer">
+          <button class="btn-edit" (click)="editEmployee(emp)">✏️ Editar</button>
+          <button class="btn-delete" (click)="delete(emp.id)">🗑️ Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty" *ngIf="!isLoading && employees.length === 0">
+      <div class="empty-icon">🏢</div>
+      <p>No hay empleados registrados.</p>
+      <button class="btn-new" (click)="openForm()">Registrar el primero</button>
+    </div>
+  </main>
+
+</div>
